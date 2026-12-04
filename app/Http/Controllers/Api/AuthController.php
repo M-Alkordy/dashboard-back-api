@@ -35,7 +35,7 @@ class AuthController extends Controller
             'first_name' => 'required|string|max:250',
             'last_name' => 'required|string|max:250',
             'user_name' => 'required|string|max:250',
-            'email' => 'required|string|email:rfc,dns|max:250|unique:users,email',
+            'email' => 'required|string|email|max:250|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
             'profile_image' => 'nullable|image',
         ]);
@@ -46,8 +46,9 @@ class AuthController extends Controller
         $user->user_name = $validatedData['user_name'];
         $user->email = $validatedData['email'];
         $user->password = Hash::make($validatedData['password']);
-        if ($validatedData["profile_image"]) {
-            $image = $validatedData["profile_image"];
+
+        if ($request->hasFile('profile_image')) {
+            $image = $request->file('profile_image');
             $imageName = time() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('images') , $imageName);
             $user->profile_image = $imageName;
