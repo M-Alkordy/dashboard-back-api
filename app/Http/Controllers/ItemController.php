@@ -18,12 +18,12 @@ class ItemController extends Controller
                 'id' => $item->id,
                 'name' => $item->name,
                 'price' => $item->price,
-                'image_url' => $item->image_url,
+                'image' => $item->image, // الرابط الكامل القادم من Cloudinary
                 'created_at' => $item->created_at,
                 'updated_at' => $item->updated_at,
             ];
         });
-        return response()->json($items , 201);
+        return response()->json($items, 200);
     }
 
     /**
@@ -36,17 +36,22 @@ class ItemController extends Controller
             "price" => 'required|integer',
             "image" => 'required|image',
         ]);
+
         $item = new Item;
         $item->name = $data['name'];
         $item->price = $data['price'];
-        if ($data["image"]) {
-            $image = $data["image"];
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('images'), $imageName);
-            $item->image = $imageName;
+
+        if ($request->hasFile('image')) {
+            $uploadedFileUrl = cloudinary()->upload($request->file('image')->getRealPath())->getSecurePath();
+            $item->image = $uploadedFileUrl; // يحفظ الرابط الكامل مباشرة
         }
+
         $item->save();
-        return response()->json(["message" => "item add successfully"], 201);
+
+        return response()->json([
+            "message" => "item added successfully",
+            "data" => $item
+        ], 201);
     }
 
     /**
@@ -54,19 +59,19 @@ class ItemController extends Controller
      */
     public function show($id)
     {
-        $item = Item::where("id" , $id)->first();
+        $item = Item::where("id", $id)->first();
         if ($item) {
-            $transformedCategory = [
+            $transformedItem = [
                 'id' => $item->id,
                 'name' => $item->name,
                 'price' => $item->price,
-                'image_url' => $item->image_url,
+                'image' => $item->image, // الرابط الكامل القادم من Cloudinary
                 'created_at' => $item->created_at,
                 'updated_at' => $item->updated_at,
             ];
-            return response()->json($transformedCategory , 201);
+            return response()->json($transformedItem, 200);
         } else {
-            return response()->json(["message" => "item didn't exist"], 401);
+            return response()->json(["message" => "item didn't exist"], 404);
         }
     }
 
@@ -80,37 +85,42 @@ class ItemController extends Controller
             "price" => 'required|integer',
             "image" => 'sometimes|nullable|image',
         ]);
-        $item = Item::where("id" , $id)->first();
+
+        $item = Item::where("id", $id)->first();
         if ($item) {
-            if (isset($data["image"])) {
-                $image = $data["image"];
-                $imageName = time() . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('images'), $imageName);
-                $image = $imageName;
+            if ($request->hasFile('image')) {
+                $uploadedFileUrl = cloudinary()->upload($request->file('image')->getRealPath())->getSecurePath();
+                $imageUrl = $uploadedFileUrl;
             } else {
-                $image = $item->image;
+                $imageUrl = $item->image;
             }
+
             $item->update([
                 'name' => $data['name'],
                 'price' => $data['price'],
-                'image' => $image,
+                'image' => $imageUrl,
             ]);
-            return response()->json(["message" => "item update successfully"], 201);
+
+            return response()->json([
+                "message" => "item updated successfully",
+                "data" => $item
+            ], 200);
         }
-        return response()->json(["message" => "item didn't exist"], 401);
+
+        return response()->json(["message" => "item didn't exist"], 404);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource in storage.
      */
     public function destroy($id)
     {
-        $item = Item::where("id" , $id)->first();
+        $item = Item::where("id", $id)->first();
         if ($item) {
             $item->delete();
-            return response()->json(["message" => "item was deleted successfully"], 201);
+            return response()->json(["message" => "item was deleted successfully"], 200);
         } else {
-            return response()->json(["message" => "item didn't exist"], 401);
+            return response()->json(["message" => "item didn't exist"], 404);
         }
     }
 }
