@@ -9,14 +9,15 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function login(Request $request) {
+    public function login(Request $request)
+    {
         $data = $request->validate([
-            'email'=>'required|string',
-            'password'=>'required|string',
+            'email' => 'required|string',
+            'password' => 'required|string',
         ]);
-        $user = User::where('email' , $data['email'])->first();
-        if (!$user || !Hash::check($data['password'],$user->password)) {
-            return response(['msg'=>'incorrect email or password'],401);
+        $user = User::where('email', $data['email'])->first();
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            return response(['msg' => 'incorrect email or password'], 401);
         }
         $token = $user->createToken('apiToken')->plainTextToken;
         $userInfo = [
@@ -26,7 +27,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'profile_image_url' => $user->image_url,
         ];
-        return response(['user'=> $userInfo , "token" =>$token] , 201);
+        return response(['user' => $userInfo, "token" => $token], 201);
     }
 
     public function register(Request $request)
@@ -48,10 +49,8 @@ class AuthController extends Controller
         $user->password = Hash::make($validatedData['password']);
 
         if ($request->hasFile('profile_image')) {
-            $image = $request->file('profile_image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('images') , $imageName);
-            $user->profile_image = $imageName;
+            $uploadedFileUrl = cloudinary()->upload($request->file('profile_image')->getRealPath())->getSecurePath();
+            $user->profile_image = $uploadedFileUrl; // يحفظ الرابط الكامل مباشرة
         }
         $user->save();
 
@@ -69,8 +68,9 @@ class AuthController extends Controller
         return response()->json($response, 201);
     }
 
-    public function logout(Request $request) {
+    public function logout(Request $request)
+    {
         auth()->user()->currentAccessToken()->delete();
-        return response(["msg"=>"user logged out"]);
+        return response(["msg" => "user logged out"]);
     }
 }
