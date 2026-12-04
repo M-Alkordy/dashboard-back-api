@@ -25,7 +25,7 @@ class AuthController extends Controller
             'last_name' => $user->last_name,
             'user_name' => $user->user_name,
             'email' => $user->email,
-            'profile_image_url' => $user->image_url,
+            'profile_image' => $user->profile_image,
         ];
         return response(['user' => $userInfo, "token" => $token], 201);
     }
