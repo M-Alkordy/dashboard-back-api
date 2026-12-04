@@ -18,12 +18,12 @@ class ItemController extends Controller
                 'id' => $item->id,
                 'name' => $item->name,
                 'price' => $item->price,
-                'image' => $item->image, // الرابط الكامل القادم من Cloudinary
+                'image' => $item->image,
                 'created_at' => $item->created_at,
                 'updated_at' => $item->updated_at,
             ];
         });
-        return response()->json($items, 200);
+        return response()->json($items, 200, [], JSON_UNESCAPED_SLASHES);
     }
 
     /**
@@ -43,7 +43,7 @@ class ItemController extends Controller
 
         if ($request->hasFile('image')) {
             $uploadedFileUrl = cloudinary()->upload($request->file('image')->getRealPath())->getSecurePath();
-            $item->image = $uploadedFileUrl; // يحفظ الرابط الكامل مباشرة
+            $item->image = $uploadedFileUrl;
         }
 
         $item->save();
@@ -51,7 +51,7 @@ class ItemController extends Controller
         return response()->json([
             "message" => "item added successfully",
             "data" => $item
-        ], 201);
+        ], 201, [], JSON_UNESCAPED_SLASHES);
     }
 
     /**
@@ -65,11 +65,11 @@ class ItemController extends Controller
                 'id' => $item->id,
                 'name' => $item->name,
                 'price' => $item->price,
-                'image' => $item->image, // الرابط الكامل القادم من Cloudinary
+                'image' => $item->image,
                 'created_at' => $item->created_at,
                 'updated_at' => $item->updated_at,
             ];
-            return response()->json($transformedItem, 200);
+            return response()->json($transformedItem, 200, [], JSON_UNESCAPED_SLASHES);
         } else {
             return response()->json(["message" => "item didn't exist"], 404);
         }
@@ -104,7 +104,7 @@ class ItemController extends Controller
             return response()->json([
                 "message" => "item updated successfully",
                 "data" => $item
-            ], 200);
+            ], 200, [], JSON_UNESCAPED_SLASHES);
         }
 
         return response()->json(["message" => "item didn't exist"], 404);
